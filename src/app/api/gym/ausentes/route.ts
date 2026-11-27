@@ -13,6 +13,16 @@ const TEMPLATE_LANGUAGE = 'es_MX'
 const ABSENT_DAYS = 30
 
 export async function GET(request: Request) {
+  // Kill-switch: automatización de ausentes desactivada. Responde 503
+  // aunque un scheduler externo siga pingueando. Para reactivarla,
+  // definir GYM_AUSENTES_ENABLED=true en el entorno.
+  if (process.env.GYM_AUSENTES_ENABLED !== 'true') {
+    return NextResponse.json(
+      { disabled: true, reason: 'ausentes automation disabled' },
+      { status: 503 },
+    )
+  }
+
   const expected = process.env.AUTOMATION_CRON_SECRET
   if (!expected) {
     return NextResponse.json({ error: 'cron not configured' }, { status: 503 })
