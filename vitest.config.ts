@@ -8,6 +8,7 @@ const LOW_MEMORY = totalmem() / 2 ** 30 <= 8;
 export default defineConfig({
   resolve: {
     tsconfigPaths: true,
+    alias: { "@app-messages": new URL("./messages/en.json", import.meta.url).pathname },
   },
   test: {
     environment: "node",
