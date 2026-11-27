@@ -1,4 +1,9 @@
+import { totalmem } from "node:os";
 import { defineConfig } from "vitest/config";
+
+// Máquinas con poca RAM (p. ej. WSL con 8 GB asignados): limitar workers
+// para no agotar la memoria del kernel; en el resto no cambia nada.
+const LOW_MEMORY = totalmem() / 2 ** 30 <= 8;
 
 export default defineConfig({
   resolve: {
@@ -7,6 +12,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts", "src/**/*.test.tsx"],
+    ...(LOW_MEMORY ? { maxWorkers: 2, minWorkers: 1 } : {}),
     // Dummy secrets — encryption.ts / webhook-signature.ts read these
     // at module load. Tests never hit a real Meta/Supabase service, so
     // any 32-byte hex / non-empty string will do; keep them lexically
